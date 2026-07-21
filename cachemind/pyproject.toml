@@ -1,0 +1,62 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cachemind"
+version = "2.0.0"
+description = "Enterprise LLM Gateway — Semantic Caching, Intelligent Routing & Cost Optimization"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.12"
+authors = [
+    {name = "CacheMind Contributors"}
+]
+keywords = ["llm", "cache", "semantic-cache", "ai", "cost-optimization", "llmops"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "fastapi>=0.115.0,<1.0.0",
+    "uvicorn[standard]>=0.32.0,<1.0.0",
+    "pydantic>=2.9.0,<3.0.0",
+    "pydantic-settings>=2.5.0,<3.0.0",
+    "redis[hiredis]>=5.0.0,<6.0.0",
+    "qdrant-client>=1.11.0,<2.0.0",
+    "sentence-transformers>=3.0.0,<4.0.0",
+    "numpy>=1.26.0,<3.0.0",
+    "httpx>=0.27.0,<1.0.0",
+    "prometheus-client>=0.21.0,<1.0.0",
+    "jinja2>=3.1.0,<4.0.0",
+    "python-dotenv>=1.0.0,<2.0.0",
+    "openai>=1.50.0,<2.0.0",
+    "PyJWT>=2.9.0,<3.0.0",
+    "opentelemetry-api>=1.27.0,<2.0.0",
+    "opentelemetry-sdk>=1.27.0,<2.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.24.0",
+    "ruff>=0.5.0",
+    "mypy>=1.10.0",
+]
+
+[project.scripts]
+cachemind = "app.main:app"
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"

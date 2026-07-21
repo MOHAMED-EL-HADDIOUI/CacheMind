@@ -1,0 +1,101 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "title": "Cache Hit Rate",
+      "type": "gauge",
+      "gridPos": {"h": 8, "w": 6, "x": 0, "y": 0},
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "steps": [
+              {"color": "red", "value": null},
+              {"color": "yellow", "value": 40},
+              {"color": "green", "value": 60}
+            ]
+          },
+          "min": 0,
+          "max": 100,
+          "unit": "percent"
+        }
+      },
+      "targets": [{
+        "expr": "cachemind_cache_hits_total / (cachemind_cache_hits_total + cachemind_cache_misses_total) * 100",
+        "legendFormat": "Hit Rate"
+      }]
+    },
+    {
+      "title": "Total Requests",
+      "type": "stat",
+      "gridPos": {"h": 4, "w": 6, "x": 6, "y": 0},
+      "targets": [{
+        "expr": "cachemind_requests_total",
+        "legendFormat": "Total"
+      }]
+    },
+    {
+      "title": "Tokens Saved",
+      "type": "stat",
+      "gridPos": {"h": 4, "w": 6, "x": 12, "y": 0},
+      "fieldConfig": {"defaults": {"unit": "short"}},
+      "targets": [{
+        "expr": "cachemind_tokens_saved_total",
+        "legendFormat": "Tokens"
+      }]
+    },
+    {
+      "title": "Cache Hits vs Misses",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 8},
+      "targets": [
+        {"expr": "rate(cachemind_cache_hits_total[5m])", "legendFormat": "Hits/sec"},
+        {"expr": "rate(cachemind_cache_misses_total[5m])", "legendFormat": "Misses/sec"}
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {"drawStyle": "line", "fillOpacity": 20}
+        }
+      }
+    },
+    {
+      "title": "Request Rate",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 8},
+      "targets": [{
+        "expr": "rate(cachemind_requests_total[5m])",
+        "legendFormat": "Requests/sec"
+      }]
+    },
+    {
+      "title": "Similarity Score Distribution",
+      "type": "histogram",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 16},
+      "targets": [{
+        "expr": "cachemind_similarity_score_bucket",
+        "legendFormat": "{{le}}"
+      }]
+    },
+    {
+      "title": "Tokens Saved Rate",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 16},
+      "targets": [{
+        "expr": "rate(cachemind_tokens_saved_total[5m])",
+        "legendFormat": "Tokens/sec saved"
+      }]
+    }
+  ],
+  "schemaVersion": 39,
+  "tags": ["cachemind", "llm", "cache"],
+  "templating": {"list": []},
+  "time": {"from": "now-1h", "to": "now"},
+  "title": "CacheMind Dashboard",
+  "uid": "cachemind-overview"
+}

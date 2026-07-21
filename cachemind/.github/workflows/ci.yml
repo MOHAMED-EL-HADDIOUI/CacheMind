@@ -1,0 +1,160 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+env:
+  PYTHON_VERSION: "3.12"
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - run: pip install ruff
+      - run: ruff check app/
+      - run: ruff format --check app/
+
+  typecheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - run: pip install mypy types-redis
+      - run: pip install -r requirements.txt
+      - run: mypy app/ --strict --no-error-summary
+
+  test:
+    runs-on: ubuntu-latest
+    services:
+      redis:
+        image: redis:7-alpine
+        ports: [6379:6379]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - run: pip install -r requirements.txt
+      - run: pip install pytest pytest-asyncio
+      - run: python -m pytest tests/ -v --tb=short --cov=app --cov-report=xml
+
+  security-scan:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install safety bandit
+      - run: safety check -r requirements.txt
+      - run: bandit -r app/ -ll
+
+  performance-benchmark:
+    runs-on: ubuntu-latest
+    needs: [test]
+    services:
+      redis:
+        image: redis:7-alpine
+        ports: [6379:6379]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - run: pip install -r requirements.txt
+      - run: pip install locust
+      - name: Start application
+        run: |
+          # Start the app in background
+          nohup uvicorn app.main:app --host 0.0.0.0 --port 8000 > app.log 2>&1 &
+          echo $! > app.pid
+          # Wait for app to start
+          sleep 10
+          # Check if it's running
+          if ! curl -s http://localhost:8000/health > /dev/null; then
+            echo "App failed to start"
+            cat app.log
+            exit 1
+          fi
+      - name: Run benchmark
+        run: |
+          # Run a simple benchmark
+          ab -n 100 -c 10 http://localhost:8000/health
+          # Test the API endpoint
+          ab -n 50 -c 5 http://localhost:8000/v1/cache/stats
+      - name: Stop application
+        if: always()
+        run: |
+          kill $(cat app.pid) || true
+          rm app.pid
+
+  docker-build:
+    runs-on: ubuntu-latest
+    needs: [lint, test, security-scan]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v5
+        with:
+          context: .
+          push: false
+          tags: cachemind:ci-${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  docker-smoke-test:
+    runs-on: ubuntu-latest
+    needs: [docker-build]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Docker image
+        run: |
+          docker build -t cachemind:test .
+      - name: Run container
+        run: |
+          docker run -d --name cachemind-test \
+            -p 8000:8000 \
+            -e REDIS_URL=redis://localhost:6379/0 \
+            -e CACHE_BACKEND=redis \
+            cachemind:test
+          sleep 15
+      - name: Test health endpoint
+        run: |
+          curl -f http://localhost:8000/health || exit 1
+      - name: Test API endpoint
+        run: |
+          curl -f http://localhost:8000/v1/cache/stats || exit 1
+      - name: Stop container
+        if: always()
+        run: |
+          docker stop cachemind-test || true
+          docker rm cachemind-test || true
+
+  container-scan:
+    runs-on: ubuntu-latest
+    needs: [docker-build]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: cachemind:ci-${{ github.sha }}
+          format: table
+          exit-code: '1'
+          ignore-unfixed: true
+          severity: CRITICAL,HIGH
+
+  dependency-audit:
+    runs-on: ubuntu-latest
+    needs: [test]
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install safety
+      - name: Check for vulnerable dependencies
+        run: safety check --full-report

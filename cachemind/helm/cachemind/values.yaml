@@ -1,0 +1,63 @@
+# Default values for cachemind
+replicaCount: 2
+
+image:
+  repository: cachemind
+  pullPolicy: IfNotPresent
+  tag: "2.0.0"
+
+service:
+  type: ClusterIP
+  port: 80
+
+ingress:
+  enabled: false
+  className: nginx
+  annotations: {}
+  hosts:
+    - host: cachemind.local
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+
+resources:
+  requests:
+    cpu: 500m
+    memory: 512Mi
+  limits:
+    cpu: 2000m
+    memory: 2Gi
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 70
+
+config:
+  cacheBackend: redis
+  cacheSimilarityThreshold: "0.87"
+  cacheTTLSeconds: "86400"
+  redisUrl: "redis://redis:6379/0"
+  qdrantUrl: "http://qdrant:6333"
+  llmProvider: "openai"
+  routingStrategy: "cheapest"
+  enableMetrics: "true"
+
+secrets:
+  secretKey: "change-me"
+  openaiApiKey: ""
+
+redis:
+  enabled: true
+  replicaCount: 1
+
+qdrant:
+  enabled: true
+
+prometheus:
+  enabled: true
+
+grafana:
+  enabled: true

@@ -1,0 +1,16 @@
+apiVersion: v2
+name: cachemind
+description: Enterprise LLM Gateway — Semantic Caching, Intelligent Routing & Cost Optimization
+type: application
+version: 2.0.0
+appVersion: "2.0.0"
+keywords:
+  - llm
+  - cache
+  - ai
+  - semantic-cache
+  - cost-optimization
+  - llmops
+home: https://github.com/yourname/cachemind
+maintainers:
+  - name: CacheMind Team
