@@ -12,6 +12,12 @@ class Settings(BaseSettings):
     app_name: str = "CacheMind"
     app_version: str = "2.0.0"
     debug: bool = False
+    cors_allowed_origins: list[str] = [
+        "http://localhost:3000",
+        "http://localhost:5173",
+        "http://127.0.0.1:3000",
+        "http://127.0.0.1:5173",
+    ]
 
     # ── Auth ──────────────────────────────────────────────────────────
     # Admin credentials: must be set via environment variables in production.
