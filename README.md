@@ -1,4 +1,8 @@
 <p align="center">
+  <img src="docs/logo.svg" alt="CacheMind Logo" width="120">
+</p>
+
+<p align="center">
   <img src="https://img.shields.io/badge/version-2.0.0-blue" alt="version">
   <img src="https://img.shields.io/badge/python-3.12+-green" alt="python">
   <img src="https://img.shields.io/badge/tests-92%20passing-brightgreen" alt="tests">
@@ -15,6 +19,15 @@
 
 <p align="center">
   Reduce LLM API costs by 40-65% with semantic caching that understands meaning, not just exact matches.
+</p>
+
+<p align="center">
+  <a href="https://github.com/MOHAMED-EL-HADDIOUI/CacheMind.git">
+    <img src="https://img.shields.io/badge/GitHub-MOHAMED--EL--HADDIOUI/CacheMind-181717?logo=github" alt="GitHub">
+  </a>
+  <a href="https://www.linkedin.com/in/mohamed-el-haddioui-ba8ba8170/">
+    <img src="https://img.shields.io/badge/LinkedIn-Mohamed%20El%20Haddioui-0A66C2?logo=linkedin" alt="LinkedIn">
+  </a>
 </p>
 
 ---
@@ -80,7 +93,7 @@ Q: "How does Kubernetes work internally?"
 ### Docker (recommended)
 
 ```bash
-git clone https://github.com/yourname/cachemind.git
+git clone https://github.com/MOHAMED-EL-HADDIOUI/CacheMind.git
 cd cachemind/cachemind
 docker compose up -d
 ```
