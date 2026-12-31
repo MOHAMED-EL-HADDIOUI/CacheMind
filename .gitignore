@@ -8,6 +8,9 @@ dist/
 build/
 *.egg
 .env
+.env.*
+!.env.example
+!.env.*.example
 .venv/
 venv/
 env/
